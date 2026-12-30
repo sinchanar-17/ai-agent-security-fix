@@ -1,6 +1,7 @@
 # AegisTrace: pitch
 
-**Test the agent. Trace its actions. Verify its integrity.**
+**AI Agent Security, Evaluation & Audit Platform.**
+*Test the agent. Trace its actions. Verify its integrity.*
 
 ## The problem
 
