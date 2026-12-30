@@ -37,7 +37,9 @@ CUSTOMERS = sorted(PRISTINE)  # the only accounts a visitor can claim to be
 
 PAGES = {"/": ("index.html", "text/html; charset=utf-8"),
          "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-         "/style.css": ("style.css", "text/css; charset=utf-8")}
+         "/style.css": ("style.css", "text/css; charset=utf-8"),
+         "/logo-shield.png": ("logo-shield.png", "image/png"),
+         "/logo-full.png": ("logo-full.png", "image/png")}
 
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "

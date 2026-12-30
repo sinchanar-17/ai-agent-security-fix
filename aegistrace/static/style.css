@@ -8,8 +8,7 @@ code, pre, .hash { font-family: Consolas, "Cascadia Mono", monospace; }
 .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 28px;
   background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 12px; }
-.logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--violet));
-  display: grid; place-items: center; font-weight: 700; font-size: 20px; }
+.logo { width: 44px; height: 44px; border-radius: 10px; flex: none; object-fit: contain; }
 h1 { margin: 0; font-size: 20px; letter-spacing: .3px; }
 .brand p { margin: 0; color: var(--muted); font-size: 12px; }
 h2 { font-size: 15px; margin: 26px 0 10px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }

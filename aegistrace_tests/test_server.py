@@ -45,7 +45,7 @@ def test_binds_to_loopback_only(web):
 
 
 def test_pages_are_served_with_security_headers(web):
-    for path in ("/", "/app.js", "/style.css"):
+    for path in ("/", "/app.js", "/style.css", "/logo-shield.png", "/logo-full.png"):
         response, _ = call(web, "GET", path)
         assert response.status == 200
         assert "script-src 'self'" in response.getheader("Content-Security-Policy")

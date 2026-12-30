@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="aegistrace/static/logo-full.png" alt="AegisTrace: AI Agent Security, Evaluation &amp; Audit Platform" width="720">
+</p>
+
 # AegisTrace
 
 **AI Agent Security, Evaluation & Audit Platform.**
