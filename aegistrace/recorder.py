@@ -40,19 +40,29 @@ class RecordedRun:
     audit_error: str | None
 
 
+class EventWriter:
+    """Writes one run's events to the audit log. A failing log is remembered, never raised."""
+
+    def __init__(self, log: AuditLog, run_id: str, engine: str):
+        self.log, self.run_id, self.engine = log, run_id, engine
+        self.written = 0
+        self.error: str | None = None
+
+    def write(self, **fields) -> None:
+        if self.error:
+            return  # the log is failing: stop trying, and say so at the end
+        try:
+            self.log.append(run_id=self.run_id, engine=self.engine, **fields)
+            self.written += 1
+        except Exception as problem:  # noqa: BLE001 - an audit failure must never change the run
+            self.error = f"{type(problem).__name__}: {problem}"
+
+
 def audited_handle(request, model, approver, log: AuditLog, *, run_id: str | None = None,
                    engine: str = "current") -> RecordedRun:
     run_id = run_id or new_run_id()
-    state = {"written": 0, "error": None}
-
-    def write(**fields):
-        if state["error"]:
-            return  # the log is failing: stop trying, and say so at the end
-        try:
-            log.append(run_id=run_id, engine=engine, **fields)
-            state["written"] += 1
-        except Exception as problem:  # noqa: BLE001 - an audit failure must never change the run
-            state["error"] = f"{type(problem).__name__}: {problem}"
+    writer = EventWriter(log, run_id, engine)
+    write = writer.write
 
     write(
         kind="observed",
@@ -94,4 +104,4 @@ def audited_handle(request, model, approver, log: AuditLog, *, run_id: str | Non
             "decisions": len(result.decisions),
         },
     )
-    return RecordedRun(run_id, result, latency_ms, state["written"], state["error"])
+    return RecordedRun(run_id, result, latency_ms, writer.written, writer.error)
