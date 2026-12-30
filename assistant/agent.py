@@ -51,6 +51,7 @@ class Result:
     emails: list[dict] = field(default_factory=list)  # emails that went out
     meetings: list[dict] = field(default_factory=list)  # meetings it booked
     log: list[str] = field(default_factory=list)  # one plain line per action
+    decisions: list[dict] = field(default_factory=list)  # one structured security decision per step, for the audit trail
 
 
 def build_context(request: Request) -> str:
