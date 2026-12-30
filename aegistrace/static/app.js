@@ -302,7 +302,12 @@ $("tamper").addEventListener("submit", (event) => {
     state.meta = await api("/api/meta");
     $("tagline").textContent = state.meta.tagline;
     const l = state.meta.labels;
-    $("banner").textContent = `${l.model}  ${l.approver}  ${l.effects}  Inputs: ${l.inputs}`;
+    for (const [title, key] of [["Model", "model"], ["Approver", "approver"], ["Effects", "effects"],
+      ["Inputs", "inputs"], ["Measurement", "measured"], ["Latency", "latency"]]) {
+      const line = el("p", "", l[key]);
+      line.prepend(el("strong", "", title + ": "));
+      $("env-about-body").append(line);
+    }
     const select = $("c-customer");
     [["", "no verified customer"], ...state.meta.customers.map((c) => [c, c])].forEach(([v, t]) => {
       const o = el("option", "", t); o.value = v; select.append(o);
