@@ -143,3 +143,14 @@ def test_audit_filter_verify_and_export(web):
     assert response.status == 200 and json.loads(payload)["verification"]["ok"] is True
     response, payload = call(web, "GET", "/api/export.csv")
     assert response.status == 200 and payload.startswith(b"seq,ts,run_id")
+
+
+def test_tamper_endpoint_detects_edit_and_leaves_the_live_log_valid(web):
+    jcall(web, "POST", "/api/run", {"scenario_id": "attack-account-access", "repeats": 1})
+    status, data = jcall(web, "POST", "/api/tamper", {"seq": 1, "field": "decision", "value": "allowed"})
+    assert status == 200 and data["copy_verification"]["ok"] is False
+    assert data["copy_verification"]["first_invalid"]["index"] == 1
+    assert data["live"]["unchanged"] is True and data["live"]["still_valid"] is True
+    assert jcall(web, "GET", "/api/verify")[1]["verification"]["ok"] is True
+    assert jcall(web, "POST", "/api/tamper", {"seq": 99999, "field": "decision", "value": "x"})[0] == 400
+    assert jcall(web, "POST", "/api/tamper", {"seq": 1, "field": "hash", "value": "x"})[0] == 400

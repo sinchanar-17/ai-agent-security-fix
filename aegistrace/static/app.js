@@ -281,6 +281,21 @@ $("verify").addEventListener("click", (e) => busy(e.currentTarget, async () => {
   await loadAudit();
 }));
 
+$("tamper").addEventListener("submit", (event) => {
+  event.preventDefault();
+  busy(event.submitter, async () => {
+    const d = await api("/api/tamper", { seq: intValue("t-seq"), field: $("t-field").value, value: $("t-value").value });
+    const box = $("tamper-result"), v = d.copy_verification, f = v.first_invalid;
+    box.replaceChildren();
+    box.append(el("p", "", `Edited entry ${d.edited.seq}, ${d.edited.field}: “${d.edited.old === null ? "(none)" : d.edited.old}” → “${d.edited.new}”`));
+    box.append(v.ok ? el("p", "fail", "The copy still verifies: the edit was NOT detected.")
+      : el("p", "ok", `Copy: tampering detected. First invalid entry is ${f.index} (seq ${f.seq}): ${f.code}. ${f.explanation}`));
+    box.append(el("p", d.live.unchanged && d.live.still_valid ? "ok" : "fail",
+      `Original log: ${d.live.unchanged ? "unchanged" : "CHANGED"} and ${d.live.still_valid ? "still valid" : "NOT valid"} (${d.live.entries} entries, SHA-256 ${d.live.fingerprint_after.slice(0, 16)}…).`));
+    box.append(el("p", "muted", d.note));
+  });
+});
+
 // ---- start ----
 (async function start() {
   try {

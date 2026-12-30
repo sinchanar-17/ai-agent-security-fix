@@ -14,9 +14,11 @@ Everything is a practice project on invented data. Nothing here performs a real 
 | M2 | Decision events, SHA-256 hash-chained audit log, redaction, export, recorder | Done | `287ca40` |
 | M3 | Attack Arena runner: 5 attacks and 6 legitimate controls on both engines, harm detectors, metrics | Done | `0e4e20f` |
 | M4 | Run the original nine tests against both implementations (`aegistrace/testrun.py`) | Done | `bf797c7` |
-| M5 | Standard-library web server and the one-page dashboard (`aegistrace/server.py`, `aegistrace/static/`) | Done | see git log |
-| M6 | Tamper demo on a disposable copy, export buttons, input validation, safe rendering | Not started | |
-| M7 | `PITCH.md`, run instructions, final regression run | Not started | |
+| M5 | Standard-library web server and the one-page dashboard (`aegistrace/server.py`, `aegistrace/static/`) | Done | `3d4a868` |
+| M6 | Tamper demo on a disposable copy (`aegistrace/tamper.py`); export, validation and safe rendering were built in M5 | Done | see git log |
+| M7 | `PITCH.md`, professional `README.md`, final regression run | Done | see git log |
+
+**Project complete.** Final state: 110 tests pass, the v0.3 snapshot verifies, `main` is unchanged at `3f6c1b8`.
 
 Rules for the rest of the work:
 - Work only on the `go-wild` branch. `main` stays at `3f6c1b8` and is never changed.
@@ -132,6 +134,22 @@ All tests together: 76 passed. Original spec kept below for reference.
 - Define the pass rate as passed over total, and also report the attack tests (5) and useful tests (4) separately.
 - Tests to add in `aegistrace_tests/`: the parser, the temp-directory run, the timeout, and the historical label.
 - Commit M4, run all tests, update this file.
+
+## M6 and M7 (done)
+
+- M6: `POST /api/tamper` and a "Tamper demo" card in the Black Box Recorder tab. It copies the live log to a
+  temporary directory, edits one entry's `decision` or `reason` without recomputing the hash, verifies the copy, then
+  deletes it. The page shows the first invalid entry and whether the live log is unchanged (SHA-256 of the file and the
+  chain head, before and after) and still valid. Real result in headless Edge: editing entry 1 gave `hash_mismatch` at
+  entry 1; the live log was unchanged and valid. Tests: `aegistrace_tests/test_tamper.py` (11) and one endpoint test.
+  Only edit is offered (no delete or reorder demo). Delete and reorder are already covered by the audit tests.
+- M7: `README.md` rewritten for the platform (the original exercise README remains on `main`), new `PITCH.md`.
+  Benchmark in both files is from a fresh run: 20 repeats, 11 scenarios per engine. Current: 0% attack success, 100%
+  prevention, 100% legit success, 0% false positives, latency 0.061 / 0.192 ms median / p95, tests 9 of 9. v0.3: 100%
+  attack success, 100% legit success, 3 policy violations, 0.026 / 0.077 ms, tests 4 of 9.
+- Final regression: `pytest tests aegistrace_tests` 110 passed (original 9 alone: 9 passed);
+  `python -m aegistrace.legacy` reports snapshot verified. `tests/`, `assistant/model.py`, `assistant/crm.py` and
+  `aegistrace/legacy_v03/` have no changes.
 
 ## M5 (done): standard-library web server and dashboard
 

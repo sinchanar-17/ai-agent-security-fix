@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import __version__, testrun
+from . import __version__, tamper, testrun
 from .arena import ENGINES, LABELS, PRISTINE, run_arena
 from .audit import AuditLog
 from .scenarios import ALL, BY_ID, CUSTOM, Scenario
@@ -156,6 +156,12 @@ class Api:
         return {"total": total, "shown": min(total, MAX_ENTRIES), "entries": entries[-MAX_ENTRIES:],
                 "head": self.log.head()}
 
+    def tamper(self, body: dict) -> dict:
+        try:
+            return tamper.tamper_demo(self.log, body.get("seq"), body.get("field"), body.get("value"))
+        except tamper.TamperError as problem:
+            raise BadRequest(str(problem)) from None
+
     def verify(self) -> dict:
         return {"verification": self.log.verify(), "head": self.log.head(),
                 "statement": "Hash chaining is tamper-evident, not tamper-proof. Truncation and full replacement "
@@ -238,6 +244,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(200, api.run(self._read_body()))
                 if path == "/api/custom":
                     return self._json(200, api.custom(self._read_body()))
+                if path == "/api/tamper":
+                    return self._json(200, api.tamper(self._read_body()))
                 if path == "/api/tests":
                     self._read_body()
                     return self._json(200, api.tests())

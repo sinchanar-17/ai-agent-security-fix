@@ -98,6 +98,20 @@
     <p class="muted">Hash chaining is <strong>tamper-evident, not tamper-proof</strong>: truncation or full replacement
       cannot be detected without a trusted external copy of the chain head.</p>
   </div>
+  <h2>Tamper demo</h2>
+  <form id="tamper" class="card" autocomplete="off">
+    <p class="muted">Edit one entry in a <strong>disposable copy</strong> of the log and see the first integrity failure.
+      The live log is only read, and is checked afterwards to prove it did not change.</p>
+    <div class="grid3">
+      <label>Entry number (seq) <input id="t-seq" type="number" min="0" value="0"></label>
+      <label>Field to change <select id="t-field"><option value="decision">decision</option><option value="reason">reason</option></select></label>
+      <label>New value <input id="t-value" maxlength="200" value="allowed"></label>
+    </div>
+    <button type="submit" class="primary">Tamper with the copy and verify</button>
+    <div id="tamper-result"></div>
+  </form>
+
+  <h2>Entries</h2>
   <div class="row">
     <label class="inline">Run ID <input id="filter" maxlength="64" placeholder="all runs"></label>
     <button id="refresh">Refresh</button>
