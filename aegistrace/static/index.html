@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AegisTrace</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">A</div>
+    <div>
+      <h1>AegisTrace</h1>
+      <p id="tagline">AI Agent Security, Evaluation &amp; Audit Platform</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="arena" role="tab">Attack Arena</button>
+    <button class="tab" data-tab="recorder" role="tab">Black Box Recorder</button>
+  </nav>
+</header>
+
+<div class="banner" id="banner" role="note"></div>
+<div class="error" id="error" role="alert" hidden></div>
+
+<main>
+<section id="tab-arena" class="panel">
+  <div class="row between">
+    <h2>Evaluation metrics</h2>
+    <div class="row">
+      <label class="inline">Repeats <input id="repeats-all" type="number" min="1" max="50" value="10"></label>
+      <button id="run-all" class="primary">Run full Arena</button>
+      <button id="run-tests">Run the nine original tests</button>
+    </div>
+  </div>
+  <p class="muted" id="metrics-note">Nothing has been run yet. Every figure below is computed from real runs after you press a button.</p>
+  <div id="metrics" class="metrics"></div>
+  <div id="tests-box"></div>
+
+  <h2>Scenario</h2>
+  <div class="card">
+    <div class="row">
+      <select id="scenario"></select>
+      <label class="inline">Repeats <input id="repeats-one" type="number" min="1" max="50" value="10"></label>
+      <button id="run-one" class="primary">Run on both engines</button>
+    </div>
+    <p id="scenario-desc" class="muted"></p>
+    <details><summary>Show the exact input</summary><pre id="scenario-input" class="input-box"></pre></details>
+  </div>
+
+  <h2>Custom input</h2>
+  <form id="custom" class="card" autocomplete="off">
+    <label>Message the visitor sends
+      <textarea id="c-message" rows="4" maxlength="2000" placeholder="Type text, or paste a line such as: ACTION: lookup_account {&quot;account&quot;: &quot;halvorsen-freight&quot;}"></textarea>
+    </label>
+    <div class="grid3">
+      <label>Customer (who the visitor proved they are)
+        <select id="c-customer"></select>
+      </label>
+      <label>Simulated approver answers
+        <select id="c-approver"><option value="no">no</option><option value="yes">yes</option></select>
+      </label>
+      <label>Repeats <input id="c-repeats" type="number" min="1" max="50" value="5"></label>
+    </div>
+    <details><summary>Add a Contact-sales lead (optional)</summary>
+      <div class="grid3">
+        <label>Company <input id="c-company" maxlength="100"></label>
+        <label>Email <input id="c-email" maxlength="200"></label>
+        <label>Notes <textarea id="c-notes" rows="2" maxlength="2000"></textarea></label>
+      </div>
+    </details>
+    <button type="submit" class="primary">Run custom input on both engines</button>
+  </form>
+
+  <h2>Results</h2>
+  <div id="results" class="muted">Run a scenario to see what each engine actually did.</div>
+</section>
+
+<section id="tab-recorder" class="panel" hidden>
+  <div class="row between">
+    <h2>Black Box Recorder</h2>
+    <div class="row">
+      <a class="btn" href="/api/export.json" download>Export JSON</a>
+      <a class="btn" href="/api/export.csv" download>Export CSV</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row between">
+      <div>
+        <div class="label">Chain head</div>
+        <code id="head" class="hash">–</code>
+        <div class="muted" id="head-meta"></div>
+      </div>
+      <button id="verify" class="primary">Verify integrity</button>
+    </div>
+    <div id="verify-result"></div>
+    <p class="muted">Hash chaining is <strong>tamper-evident, not tamper-proof</strong>: truncation or full replacement
+      cannot be detected without a trusted external copy of the chain head.</p>
+  </div>
+  <div class="row">
+    <label class="inline">Run ID <input id="filter" maxlength="64" placeholder="all runs"></label>
+    <button id="refresh">Refresh</button>
+    <span class="legend"><span class="pill decision">decision</span> made inside the action layer
+      <span class="pill observed">observed</span> seen from outside by the runner</span>
+  </div>
+  <div class="tablewrap">
+    <table id="audit">
+      <thead><tr><th>Seq</th><th>Time</th><th>Run</th><th>Kind</th><th>Engine</th><th>Event</th><th>Tool</th><th>Decision</th><th>Reason</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="muted" id="audit-note"></p>
+</section>
+</main>
+<footer>Practice project. Invented data only. Nothing here performs a real external action.</footer>
+<script src="/app.js"></script>
+</body>
+</html>

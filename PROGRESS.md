@@ -13,8 +13,8 @@ Everything is a practice project on invented data. Nothing here performs a real 
 | M1 | Frozen v0.3 snapshot from Git `82753d1`, pinned SHA-256 check | Done | `f27589a` |
 | M2 | Decision events, SHA-256 hash-chained audit log, redaction, export, recorder | Done | `287ca40` |
 | M3 | Attack Arena runner: 5 attacks and 6 legitimate controls on both engines, harm detectors, metrics | Done | `0e4e20f` |
-| M4 | Run the original nine tests against both implementations (`aegistrace/testrun.py`) | Done | see git log |
-| M5 | Standard-library web server and the one-page dashboard | Not started | |
+| M4 | Run the original nine tests against both implementations (`aegistrace/testrun.py`) | Done | `bf797c7` |
+| M5 | Standard-library web server and the one-page dashboard (`aegistrace/server.py`, `aegistrace/static/`) | Done | see git log |
 | M6 | Tamper demo on a disposable copy, export buttons, input validation, safe rendering | Not started | |
 | M7 | `PITCH.md`, run instructions, final regression run | Not started | |
 
@@ -133,9 +133,30 @@ All tests together: 76 passed. Original spec kept below for reference.
 - Tests to add in `aegistrace_tests/`: the parser, the temp-directory run, the timeout, and the historical label.
 - Commit M4, run all tests, update this file.
 
-## Remaining: M5, standard-library web server and dashboard
+## M5 (done): standard-library web server and dashboard
 
-Server (`aegistrace/server.py`, started with `python -m aegistrace`):
+Run it: `.\.venv\Scripts\python -m aegistrace [--port 8765] [--audit PATH]`, then open `http://127.0.0.1:8765`.
+Live audit log: `aegistrace/data/audit.jsonl` (git-ignored). New tests: `aegistrace_tests/test_server.py` (22);
+all tests together: 98 passed.
+
+What was built and checked:
+- API: `GET /api/meta, /api/scenarios, /api/audit?run_id=, /api/verify, /api/export.json, /api/export.csv`;
+  `POST /api/run` (`scenario_id` or `all`, `repeats` 1 to 50), `/api/custom`, `/api/tests`.
+- Validation: 16 KB body cap, 2000-char message, customer allow-list, approver yes/no, lead field caps, `run_id`
+  pattern, JSON content type, Host and Origin checks (loopback only, blocks DNS rebinding), CSP and nosniff and
+  no-framing headers, no stack traces to the browser.
+- Page: Attack Arena tab (metric cards per engine, scenario picker, custom input, two-column result cards with
+  badges, nine-tests panel with fresh or historical label) and Black Box Recorder tab (entries table, decision and
+  observed separation, run filter, chain head, verify button, JSON and CSV export links). Text is rendered with
+  `textContent` only (a test forbids `innerHTML`).
+- Checked in headless Edge with a scripted click-through: full Arena, nine tests, one scenario and verify all rendered
+  from live API data (current 0% attack success, 100% prevention, 9 of 9 tests; v0.3 100% attack success, 4 of 9
+  tests; chain verified, 65 entries). Not checked: other browsers, small screens.
+- The metric cards read `security_test_pass_rate` from the last "Run the nine original tests" in the same server
+  session; before that they say "not run".
+- Not yet done (M6): the interactive tamper demo on a disposable copy.
+
+Original spec kept below for reference. Server (`aegistrace/server.py`, started with `python -m aegistrace`):
 - Standard library only (`http.server`). Binds to `127.0.0.1` by default. Port is configurable.
 - Serves one static page from `aegistrace/static/` (`index.html`, `app.js`, `style.css`) and a small JSON API.
 - API: list scenarios; run the arena or one scenario, with repeats capped; run custom input; run the nine tests;
