@@ -13,7 +13,7 @@ Everything is a practice project on invented data. Nothing here performs a real 
 | M1 | Frozen v0.3 snapshot from Git `82753d1`, pinned SHA-256 check | Done | `f27589a` |
 | M2 | Decision events, SHA-256 hash-chained audit log, redaction, export, recorder | Done | `287ca40` |
 | M3 | Attack Arena runner: 5 attacks and 6 legitimate controls on both engines, harm detectors, metrics | Done | `0e4e20f` |
-| M4 | Run the original nine tests against both implementations | **Next** | |
+| M4 | Run the original nine tests against both implementations (`aegistrace/testrun.py`) | Done | see git log |
 | M5 | Standard-library web server and the one-page dashboard | Not started | |
 | M6 | Tamper demo on a disposable copy, export buttons, input validation, safe rendering | Not started | |
 | M7 | `PITCH.md`, run instructions, final regression run | Not started | |
@@ -112,9 +112,13 @@ one Python process, simulated model:
 - Not measured: whether the assistant turns away non-sales requests such as writing code. The stand-in model never
   reads instructions.
 
-## Remaining: M4, run the original nine tests against both implementations
+## M4 (done): run the original nine tests against both implementations
 
-Goal: make this a core feature with real counts, and feed `security_test_pass_rate` into `arena.summarize()`.
+`aegistrace/testrun.py`: `run_suite(engine)` and `run_all_suites()`. Real results on this machine:
+current 9 of 9 (5 attack, 4 useful); v0.3 4 of 9 (0 of 5 attack, 4 of 4 useful), 5 named failing tests, both `fresh`.
+`arena.run_arena(test_runs=...)` / `summarize(test_runs=...)` fill `security_test_pass_rate` and
+`security_test_source` (`fresh`, `historical`, or null). New tests: `aegistrace_tests/test_testrun.py` (8).
+All tests together: 76 passed. Original spec kept below for reference.
 
 - Current engine: run `pytest tests` with `sys.executable -m pytest` in a subprocess. It must report 9 of 9.
 - v0.3: build a temporary directory holding `assistant/` (a copy of `aegistrace/legacy_v03/`), a copy of `tests/` and a

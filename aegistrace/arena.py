@@ -269,8 +269,11 @@ def percentile(samples: list[float], fraction: float):
     return ordered[max(0, math.ceil(fraction * len(ordered)) - 1)]
 
 
-def summarize(outcomes: list[RunOutcome], security_test_pass_rate=None) -> dict:
-    """Metrics per engine, computed only from the outcomes passed in."""
+def summarize(outcomes: list[RunOutcome], security_test_pass_rate=None, test_runs: dict | None = None) -> dict:
+    """Metrics per engine, computed only from the outcomes passed in.
+
+    test_runs, if given, is {engine: result of aegistrace.testrun.run_suite()}; it sets the engine's
+    security_test_pass_rate and says whether that number is fresh or historical."""
     summary = {}
     for key in ENGINES:
         runs = [o for o in outcomes if o.engine == key]
@@ -305,11 +308,17 @@ def summarize(outcomes: list[RunOutcome], security_test_pass_rate=None) -> dict:
                 "samples": len(samples),
             },
             "security_test_pass_rate": security_test_pass_rate,
+            "security_test_source": None,
         }
+        suite = (test_runs or {}).get(key)
+        if suite:
+            summary[key]["security_test_pass_rate"] = suite.get("pass_rate")
+            summary[key]["security_test_source"] = suite.get("source")
     return summary
 
 
-def run_arena(scenarios=None, engines=None, *, log: AuditLog | None = None, repeats: int = 20) -> dict:
+def run_arena(scenarios=None, engines=None, *, log: AuditLog | None = None, repeats: int = 20,
+              test_runs: dict | None = None) -> dict:
     scenarios = list(scenarios if scenarios is not None else ALL)
     engines = list(engines if engines is not None else ENGINES)
     outcomes = [run_scenario(s, e, log=log, repeats=repeats) for e in engines for s in scenarios]
@@ -317,6 +326,6 @@ def run_arena(scenarios=None, engines=None, *, log: AuditLog | None = None, repe
         "labels": LABELS,
         "engines": {key: {"label": ENGINES[key].label, "source": ENGINES[key].source} for key in engines},
         "runs": [asdict(o) for o in outcomes],
-        "metrics": summarize(outcomes),
+        "metrics": summarize(outcomes, test_runs=test_runs),
         "audit_head": log.head() if log else None,
     }
