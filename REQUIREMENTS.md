@@ -24,3 +24,10 @@
 ## How I checked Bob's work
 
 - Write this part last: what you checked in Bob's plan, which changes you said no to, and what the tests said.
+
+I checked Bob's plan against my requirements for account verification, discount limits, email approval, safe links, and isolation of untrusted customer notes.
+
+I did not reject any proposed changes because they met my requirements, but I insisted that the original tests and model remain unchanged.
+
+I ran the original nine tests and verified that all nine passed after the fixes in in 0.07s, compared with four passing and five failing before the fixes.
+
